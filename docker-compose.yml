@@ -1,0 +1,56 @@
+
+services:
+  ##########################################
+  # CONTAINER 1: THE WIREGUARD SERVER
+  ##########################################
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN  # Required to manage network interfaces
+      - SYS_MODULE # Required to load the WG kernel module
+    environment:
+      - PUID=502 # User ID of the user who will own the config file (check your system with `id <username>`)
+      - PGID=502 # Group ID of the group who will own the config file (check your system with `id <username>`)
+      - TZ=${TZ} # Timezone, e.g., "Etc/UTC" (check your system with `timedatectl`)
+      - SERVERURL=${WG_PUBLIC_IP} # This server's public IP
+      - SERVERPORT=${WG_PUBLIC_PORT} # The UDP port for WireGuard, e.g., 51820
+      - INTERNAL_SUBNET=${WG_SUBNET} # Subnet for this instance, e.g., 10.10.1.0/16
+      - PEERS=0 # We set to 0 because our API will add peers
+    volumes:
+      # This is the magic: a shared volume for the config file
+      - wg_config:/config
+      - /lib/modules:/lib/modules:ro # Give access to kernel modules
+    ports:
+      # Expose the WireGuard UDP port to the world
+      - "${WG_PUBLIC_PORT}:51820/udp"
+      - "${WG_PUBLIC_API_PORT}:3000/tcp"
+    sysctls:
+      - net.ipv4.ip_forward=1 # Enable IP forwarding (NAT)
+    restart: unless-stopped
+
+  ##########################################
+  # CONTAINER 2: THE "AGENT" API
+  ##########################################
+  api:
+    image: ghissari/wireguard-api:latest # Custom API image
+    container_name: wireguard_api_agent
+    cap_add:
+      - NET_ADMIN
+    environment:
+      # Tell your API where to find the config file inside the container
+      - WG_CONFIG_PATH=/config/wg0.conf
+      # A secret key to authenticate requests from your "Brain" API
+      - API_SECRET_KEY=${API_SECRET_KEY}
+
+    volumes:
+      # Mount the *same* shared volume
+      - wg_config:/config
+    restart: unless-stopped
+    depends_on:
+      - wireguard
+    network_mode: "service:wireguard"
+
+volumes:
+  # Define the shared volume
+  wg_config:
