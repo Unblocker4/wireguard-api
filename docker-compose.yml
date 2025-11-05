@@ -37,7 +37,7 @@ services:
       - NET_ADMIN
     environment:
       # Tell your API where to find the config file inside the container
-      - WG_CONFIG_PATH=/config/wg0.conf
+      - WG_CONFIG_PATH=/config/wg_confs/wg0.conf
       # A secret key to authenticate requests from your "Brain" API
       - API_SECRET_KEY=${API_SECRET_KEY}
 
