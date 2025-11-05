@@ -5,7 +5,6 @@ services:
   ##########################################
   wireguard:
     image: lscr.io/linuxserver/wireguard:latest
-    container_name: wireguard
     cap_add:
       - NET_ADMIN  # Required to manage network interfaces
       - SYS_MODULE # Required to load the WG kernel module
@@ -34,7 +33,6 @@ services:
   ##########################################
   api:
     image: ghissari/wireguard-api:latest # Custom API image
-    container_name: wireguard_api_agent
     cap_add:
       - NET_ADMIN
     environment:

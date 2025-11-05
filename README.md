@@ -190,8 +190,7 @@ Get the number of active and total peers connected to the VPN.
 
 **Request:**
 ```bash
-curl -X GET http://your-server:3000/stats \
-  -H "x-api-key: your-api-secret-key"
+curl -X GET http://your-server:3000/stats -H "x-api-key: your-api-secret-key"
 ```
 
 **Response:**
@@ -344,16 +343,38 @@ This project is licensed under the MIT License. See `LICENSE` for the full text.
 
 ## 🤝 Contributing
 
+### For Contributors
+
 - Fork the repository (or create a feature branch if you have push access).
 - Make your changes and add/update tests when behaviour changes.
 - Run `docker build` or the docker-compose environment to verify everything works.
 - Open a pull request targeting `main` with a clear summary, testing notes, and any follow-up tasks.
-- Require your approval before merging by adding branch protection rules in **Settings → Branches → Branch protection rules**:
-  - Protect `main`
-  - Enable “Require a pull request before merging”
-  - Set **Required approvals** to at least 1 (your account)
-  - Optionally enable status checks (e.g., the GitHub Actions workflow)
-- Only merge after you review and approve the PR, ensuring every contribution waits for your confirmation.
+- **All pull requests require maintainer approval before merging** - see branch protection settings below.
+
+### Restricting the Main Branch
+
+**By default, anyone with write access can push directly to `main`.** To restrict this and require pull requests from others while allowing only yourself to push directly:
+
+1. Go to **Settings → Branches → Branch protection rules → Add rule**
+2. In **Branch name pattern**, enter: `main`
+3. Enable these settings:
+   - ✅ **Require a pull request before merging**
+     - Required approvals: **1** (you)
+     - Dismiss stale pull request approvals when new commits are pushed: ✅ (recommended)
+   - ✅ **Restrict pushes that create files larger than 100 MB**
+   - ✅ **Do not allow bypassing the above settings** - **UNCHECK THIS** ⚠️ (Important!)
+4. Scroll down to **Allow specified actors to bypass required pull requests** and click **Add**:
+   - Add your own GitHub username (or organization)
+   - This lets you push directly to `main` while others must use pull requests
+5. Click **Create** to save the rule
+
+**Result:**
+- ✅ **You** can push directly to `main` (because you're added as a bypass actor)
+- ❌ **Everyone else** (including other contributors, forks, etc.) must open pull requests
+- ✅ **All pull requests require your approval** before merging
+- ✅ Your direct pushes still trigger the Docker build workflow
+
+**Alternative:** If you want to require pull requests for yourself too, keep the bypass setting checked. This enforces PRs for everyone, including you.
 
 ## 📞 Support
 
